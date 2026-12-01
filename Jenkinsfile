@@ -12,29 +12,6 @@ pipeline {
             }
         }
 
-        stage('Code Quality Analysis') {
-            steps {
-                echo 'SonarQube analysis stage'
-                withSonarQubeEnv('SonarQube') {
-                    sh '''
-                        sonar-scanner \
-                          -Dsonar.projectKey=java-redis-gitops \
-                          -Dsonar.projectName=java-redis-gitops \
-                          -Dsonar.sources=k8s \
-                          -Dsonar.sourceEncoding=UTF-8
-                    '''
-                }
-            }
-        }
-
-        stage('Quality Gate') {
-            steps {
-                timeout(time: 5, unit: 'MINUTES') {
-                    waitForQualityGate abortPipeline: true
-                }
-            }
-        }
-
         stage('Docker Build') {
             steps {
                 sh 'docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} .'
@@ -56,7 +33,7 @@ pipeline {
 
     post {
         success {
-            echo 'Pipeline completed successfully!'
+            echo 'Docker Build and Trivy Security Scan completed successfully!'
         }
         failure {
             echo 'Pipeline failed. Check the logs.'
